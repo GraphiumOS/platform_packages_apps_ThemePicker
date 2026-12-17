@@ -333,7 +333,11 @@ abstract class ThemePickerAppModule {
         @Provides
         @Singleton
         fun provideFlags(): BaseFlags {
-            return object : BaseFlags() {}
+            return object : BaseFlags() {
+                // Use the previous color picker: wallpaper and basic color tabs, with each
+                // wallpaper color offered in several styles.
+                override fun isColorPickerUpdateEnabled() = false
+            }
         }
 
         @Provides
