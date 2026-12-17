@@ -18,7 +18,6 @@ package com.android.customization.picker.color.ui.compose
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -115,6 +114,7 @@ fun ColorFloatingSheet(
     colorPickerViewModel: ColorPickerViewModel,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val selectedColorOption by
         colorPickerViewModel.selectedColorOption.collectAsStateWithLifecycle(initialValue = null)
     val overridingColorOption by
@@ -182,41 +182,34 @@ fun ColorFloatingSheet(
         )
     val styleOptions = colorPickerViewModel.styleOptions.map { StyleBounceable(it) }
 
-    // Maps each ColorType to a pair of indices (start inclusive, end exclusive) representing its
-    // section in the combined list of color seed options, including dividers.
-    val colorSectionIndices: Map<ColorType, Pair<Int, Int>> by
-        remember(colorSeedOptions) {
-            derivedStateOf {
-                val map = mutableMapOf<ColorType, Pair<Int, Int>>()
-                var startIdx = 0
-                var endIdx = 0
-                for ((colorType, colorList) in colorSeedOptions) {
-                    // Add 1 to account for the divider added between color types
-                    endIdx += colorList.size + 1
-                    map += colorType to (startIdx to endIdx)
-                    startIdx = endIdx
-                }
-                map
-            }
-        }
-    // Keep color seed list state at top level to persist scroll state across variant & freeform
+    // Wallpaper colors and all other colors are shown in separate rows on handheld devices
+    val (wallpaperSeedOptions, otherSeedOptions) =
+        remember(colorSeedOptions) { splitColorSeedOptions(colorSeedOptions) }
+    // Keep color seed list states at top level to persist scroll state across variant & freeform
     // picker
     val lazyListState: LazyListState = rememberLazyListState()
+    val otherLazyListState: LazyListState = rememberLazyListState()
 
-    LaunchedEffect(colorSectionIndices) {
+    LaunchedEffect(colorSeedOptions) {
         val selectedOptionKey = colorPickerViewModel.selectedColorOptionKey.first()
-        var selectedIdx = -1
-        outerLoop@ for ((colorType, colorList) in colorSeedOptions) {
-            for ((idx, option) in colorList.withIndex()) {
-                if (selectedOptionKey == option.key) {
-                    val (startIdx, _) = colorSectionIndices[colorType]!!
-                    selectedIdx = startIdx + idx
-                    break@outerLoop
-                }
+        // The desktop layout has a single row, with one item for each non empty color type
+        if (BaseFlags.get(context).shouldShowDesktopUi(context)) {
+            val groupIdx =
+                colorSeedOptions
+                    .filter { it.second.isNotEmpty() }
+                    .indexOfFirst { group -> group.second.any { it.key == selectedOptionKey } }
+            if (groupIdx != -1) {
+                lazyListState.animateScrollToItem(groupIdx)
             }
-        }
-        if (selectedIdx != -1) {
-            lazyListState.animateScrollToItem(selectedIdx)
+        } else {
+            val wallpaperIdx = getLazyListIndex(wallpaperSeedOptions, selectedOptionKey)
+            if (wallpaperIdx != -1) {
+                lazyListState.animateScrollToItem(wallpaperIdx)
+            }
+            val otherIdx = getLazyListIndex(otherSeedOptions, selectedOptionKey)
+            if (otherIdx != -1) {
+                otherLazyListState.animateScrollToItem(otherIdx)
+            }
         }
     }
 
@@ -251,9 +244,9 @@ fun ColorFloatingSheet(
                             isUiColorPreviewEnabled =
                                 colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current),
                             colorSeedOptions = colorSeedOptions,
-                            colorSectionIndices = colorSectionIndices,
                             selectedColorSeedKey = previewingColorOptionKey,
                             lazyListState = lazyListState,
+                            otherLazyListState = otherLazyListState,
                             navigateToVariantPicker = colorPickerViewModel::navigateToVariantPicker,
                             navigateToFreeformPicker =
                                 colorPickerViewModel::navigateToFreeformPicker,
@@ -293,35 +286,23 @@ fun ColorFloatingSheetLanding(
     isDarkModeToggleEnabled: Boolean,
     isUiColorPreviewEnabled: Boolean,
     colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
-    colorSectionIndices: Map<ColorType, Pair<Int, Int>>,
     selectedColorSeedKey: String?,
     lazyListState: LazyListState,
     navigateToVariantPicker: () -> Unit,
     navigateToFreeformPicker: () -> Unit,
     modifier: Modifier,
+    otherLazyListState: LazyListState = rememberLazyListState(),
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val context = LocalContext.current
     val isDesktopUi = remember(context) { BaseFlags.get(context).shouldShowDesktopUi(context) }
     val isFocusRingsEnabled = remember(context) { BaseFlags.get(context).isFocusRingsEnabled() }
-    val textResId: Int by
-        remember(colorSectionIndices) {
-            derivedStateOf {
-                val firstVisibleIndex = lazyListState.firstVisibleItemIndex
-                for ((colorType, indices) in colorSectionIndices) {
-                    val (startIdx, endIdx) = indices
-                    if (firstVisibleIndex in startIdx..<endIdx) {
-                        return@derivedStateOf when (colorType) {
-                            ColorType.FREEFORM_COLOR -> R.string.freeform_color_title
-                            ColorType.WALLPAPER_COLOR -> R.string.wallpaper_color_title_2
-                            ColorType.HARDWARE_COLOR -> R.string.cmf_color_title
-                            ColorType.PRESET_COLOR -> R.string.preset_color_tab_2
-                        }
-                    }
-                }
-                return@derivedStateOf R.string.wallpaper_color_tab
-            }
-        }
+    val (wallpaperSeedOptions, otherSeedOptions) =
+        remember(colorSeedOptions) { splitColorSeedOptions(colorSeedOptions) }
+    // The first row holds the wallpaper colors, or the other colors if there are none
+    val firstRowOptions = wallpaperSeedOptions.ifEmpty { otherSeedOptions }
+    val secondRowOptions =
+        if (wallpaperSeedOptions.isEmpty()) emptyList() else otherSeedOptions
 
     Box(
         modifier =
@@ -339,20 +320,17 @@ fun ColorFloatingSheetLanding(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!isDesktopUi) {
-                    AnimatedContent(
-                        targetState = textResId,
-                        transitionSpec = {
-                            fadeIn(
-                                animationSpec = tween(durationMillis = 200, delayMillis = 200)
-                            ) togetherWith fadeOut(animationSpec = tween(durationMillis = 200))
-                        },
-                    ) { text ->
-                        Text(
-                            text = stringResource(text),
-                            color = colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
+                    Text(
+                        text =
+                            stringResource(
+                                getColorTypeTitle(
+                                    firstRowOptions.firstOrNull()?.first
+                                        ?: ColorType.WALLPAPER_COLOR
+                                )
+                            ),
+                        color = colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                 }
 
                 val paletteIndication =
@@ -403,13 +381,33 @@ fun ColorFloatingSheetLanding(
                 )
             } else {
                 ColorSeedRow(
-                    colorSeedOptions = colorSeedOptions,
-                    colorSectionIndices = colorSectionIndices,
+                    colorSeedOptions = firstRowOptions,
                     selectedColorSeedKey = selectedColorSeedKey,
                     lazyListState = lazyListState,
                     uiDarkMode = uiDarkMode,
                     navigateToVariantPicker = navigateToVariantPicker,
+                    testTag = "com.google.android.apps.wallpaper:id/colors_horizontal_list",
                 )
+                if (secondRowOptions.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text =
+                            stringResource(getColorTypeTitle(secondRowOptions.first().first)),
+                        color = colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    ColorSeedRow(
+                        colorSeedOptions = secondRowOptions,
+                        selectedColorSeedKey = selectedColorSeedKey,
+                        lazyListState = otherLazyListState,
+                        uiDarkMode = uiDarkMode,
+                        navigateToVariantPicker = navigateToVariantPicker,
+                        testTag =
+                            "com.google.android.apps.wallpaper:id/other_colors_horizontal_list",
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -821,11 +819,11 @@ private fun DesktopColorSeedRow(
 @Composable
 private fun ColorSeedRow(
     colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
-    colorSectionIndices: Map<ColorType, Pair<Int, Int>>,
     selectedColorSeedKey: String?,
     lazyListState: LazyListState,
     uiDarkMode: Boolean,
     navigateToVariantPicker: () -> Unit,
+    testTag: String,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -840,16 +838,19 @@ private fun ColorSeedRow(
         modifier =
             modifier
                 .semantics { testTagsAsResourceId = true }
-                .testTag("com.google.android.apps.wallpaper:id/colors_horizontal_list"),
+                .testTag(testTag),
     ) {
-        colorSeedOptions.forEachIndexed { colorTypeIdx, (colorType, colorList) ->
-            if (colorTypeIdx != 0 && colorList.isNotEmpty()) {
+        var startIdx = 0
+        colorSeedOptions.forEachIndexed { colorTypeIdx, (_, colorList) ->
+            if (colorTypeIdx != 0) {
+                startIdx++
                 item { OptionListGroupDivider() }
             }
+            val sectionStartIdx = startIdx
+            startIdx += colorList.size
             itemsIndexed(colorList) { idx, option ->
                 val coroutineScope: CoroutineScope = rememberCoroutineScope()
-                val (startIdx, _) = colorSectionIndices[colorType]!!
-                val lazyListIdx = startIdx + idx
+                val lazyListIdx = sectionStartIdx + idx
                 SelectableColorSeedOption(
                     isDarkMode = uiDarkMode,
                     isSelected = option.key == selectedColorSeedKey,
@@ -882,3 +883,34 @@ private fun ColorSeedRow(
         }
     }
 }
+
+/** Splits the non empty color groups into wallpaper colors and all other colors. */
+private fun splitColorSeedOptions(
+    colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>
+) =
+    colorSeedOptions
+        .filter { it.second.isNotEmpty() }
+        .partition { it.first == ColorType.WALLPAPER_COLOR }
+
+/** Index of the option in a [ColorSeedRow], counting the group dividers, or -1 if not found. */
+private fun getLazyListIndex(
+    colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
+    key: String?,
+): Int {
+    var startIdx = 0
+    for ((_, colorList) in colorSeedOptions) {
+        val idx = colorList.indexOfFirst { it.key == key }
+        if (idx != -1) return startIdx + idx
+        // Add 1 to account for the divider added between color types
+        startIdx += colorList.size + 1
+    }
+    return -1
+}
+
+private fun getColorTypeTitle(colorType: ColorType): Int =
+    when (colorType) {
+        ColorType.FREEFORM_COLOR -> R.string.freeform_color_title
+        ColorType.WALLPAPER_COLOR -> R.string.wallpaper_color_title_2
+        ColorType.HARDWARE_COLOR -> R.string.cmf_color_title
+        ColorType.PRESET_COLOR -> R.string.preset_color_tab_2
+    }

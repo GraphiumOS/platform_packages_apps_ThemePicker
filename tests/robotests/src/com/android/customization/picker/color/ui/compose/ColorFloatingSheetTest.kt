@@ -112,7 +112,6 @@ class ColorFloatingSheetTest {
                     isDarkModeToggleEnabled = isDarkModeToggleEnabled,
                     isUiColorPreviewEnabled = isUiColorPreviewEnabled,
                     colorSeedOptions = emptyList(),
-                    colorSectionIndices = emptyMap(),
                     selectedColorSeedKey = null,
                     lazyListState = rememberLazyListState(),
                     navigateToVariantPicker = {},

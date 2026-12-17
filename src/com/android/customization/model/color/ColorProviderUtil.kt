@@ -101,14 +101,12 @@ object ColorProviderUtil {
                 colorScheme = lightColorScheme,
                 colorSource = builder.source,
                 darkTheme = false,
-                isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
             )
         builder.darkColors =
             getColorPreview(
                 colorScheme = darkColorScheme,
                 colorSource = builder.source,
                 darkTheme = true,
-                isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
             )
         builder.isColorPickerUpdateEnabled = isColorPickerUpdateEnabled
         builder.isThemeServiceEnabled = isThemeServiceEnabled
@@ -216,12 +214,8 @@ object ColorProviderUtil {
         colorScheme: ColorScheme,
         colorSource: String?,
         darkTheme: Boolean,
-        isColorPickerUpdateEnabled: Boolean = false,
     ): IntArray {
-        return if (
-            !isColorPickerUpdateEnabled && colorSource == COLOR_SOURCE_HOME ||
-                colorSource == COLOR_SOURCE_LOCK
-        ) {
+        return if (colorSource == COLOR_SOURCE_HOME || colorSource == COLOR_SOURCE_LOCK) {
             if (darkTheme) {
                 getDarkThreeColorPreview(colorScheme)
             } else {

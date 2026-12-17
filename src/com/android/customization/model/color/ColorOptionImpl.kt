@@ -115,14 +115,12 @@ open class ColorOptionImpl(
                     colorScheme = ColorScheme(seedColors, /* darkTheme= */ false, defaultStyle),
                     colorSource = source,
                     darkTheme = false,
-                    isColorPickerUpdateEnabled = true,
                 )
             val darkColors =
                 ColorProviderUtil.getColorPreview(
                     colorScheme = ColorScheme(seedColors, /* darkTheme= */ true, defaultStyle),
                     colorSource = source,
                     darkTheme = true,
-                    isColorPickerUpdateEnabled = true,
                 )
             return object :
                 ColorOptionImpl(
