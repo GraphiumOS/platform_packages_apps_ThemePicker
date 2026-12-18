@@ -345,7 +345,17 @@ fun ColorFloatingSheetLanding(
                             .background(color = colorScheme.surfaceDim, shape = CircleShape)
                             .clip(CircleShape)
                             .clickable(
-                                onClick = navigateToFreeformPicker,
+                                onClick = {
+                                    // Three colors, live preview, saved combos
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            context,
+                                            com.android.customization.picker.combo
+                                                .CustomColorComboActivity::class
+                                                .java,
+                                        )
+                                    )
+                                },
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = paletteIndication,
                             ),

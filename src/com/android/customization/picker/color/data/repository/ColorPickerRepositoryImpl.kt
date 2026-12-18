@@ -361,7 +361,16 @@ constructor(
             }
         }
 
+    /** A combo of three colors: the theme service only takes one seed, so it is written as is. */
+    private fun isCombo(colorOption: ColorOption): Boolean =
+        colorOption.packagesByCategory.containsKey(ResourceConstants.OVERLAY_SEED_SECONDARY)
+
+    private fun applyCombo(colorOption: ColorOption, @ThemeStyle.Type style: Int): Boolean =
+        com.android.customization.picker.combo.ColorComboStore(appContext)
+            .applyPackages(colorOption.packagesByCategory, style)
+
     override suspend fun apply(colorOption: ColorOption): Boolean {
+        if (isCombo(colorOption)) return applyCombo(colorOption, colorOption.style)
         if (isUsingThemeService) {
             val settings = buildThemeSettings(colorOption)
             Log.d(TAG, "Applying theme using theme service: $settings")
@@ -391,6 +400,7 @@ constructor(
 
     /** Selects a color option and style and returns whether the operation was successful */
     override suspend fun apply(colorOption: ColorOption, @ThemeStyle.Type style: Int): Boolean {
+        if (isCombo(colorOption)) return applyCombo(colorOption, style)
         val colorOptionForApply =
             if (style == colorOption.style) {
                 colorOption

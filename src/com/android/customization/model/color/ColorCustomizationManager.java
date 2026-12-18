@@ -81,6 +81,8 @@ public class ColorCustomizationManager implements CustomizationManager<ColorOpti
         COLOR_OVERLAY_SETTINGS.add(OVERLAY_CATEGORY_COLOR);
         COLOR_OVERLAY_SETTINGS.add(OVERLAY_COLOR_SOURCE);
         COLOR_OVERLAY_SETTINGS.add(OVERLAY_THEME_STYLE);
+        COLOR_OVERLAY_SETTINGS.add(ResourceConstants.OVERLAY_SEED_SECONDARY);
+        COLOR_OVERLAY_SETTINGS.add(ResourceConstants.OVERLAY_SEED_TERTIARY);
     }
 
     private static ColorCustomizationManager sColorCustomizationManager;

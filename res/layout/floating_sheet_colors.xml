@@ -49,6 +49,54 @@
             android:clipChildren="false"
             android:clipToPadding="false" />
 
+        <!-- The combos that were saved on the three color screen, filled by the binder -->
+        <TextView
+            android:id="@+id/saved_combos_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/floating_sheet_content_horizontal_padding"
+            android:layout_marginBottom="8dp"
+            android:text="@string/color_combo_saved"
+            android:textColor="@color/materialColorOnSurface"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <HorizontalScrollView
+            android:id="@+id/saved_combos_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/floating_sheet_content_horizontal_padding"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/saved_combos_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Opens the screen with three colors, a live preview and saved combos -->
+        <TextView
+            android:id="@+id/color_combo_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/floating_sheet_content_horizontal_padding"
+            android:layout_marginBottom="8dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:drawablePadding="12dp"
+            android:drawableStart="@drawable/ic_palette_filled_24px"
+            android:drawableTint="@color/materialColorOnSurface"
+            android:focusable="true"
+            android:clickable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/accessibility_min_height"
+            android:text="@string/color_combo_button"
+            android:textColor="@color/materialColorOnSurface"
+            android:textSize="16sp" />
+
         <com.google.android.material.materialswitch.MaterialSwitch
             style="@style/SettingslibSwitchStyle.Expressive"
             android:id="@+id/dark_mode_toggle"

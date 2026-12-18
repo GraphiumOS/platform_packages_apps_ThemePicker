@@ -103,6 +103,13 @@
             android:theme="@style/CustomizationTheme.NoActionBar"
             android:exported="false"/>
 
+        <!-- Three colors on one screen, opened from the palette button of the color picker -->
+        <activity
+            android:name="com.android.customization.picker.combo.CustomColorComboActivity"
+            android:label="@string/color_combo_title"
+            android:theme="@style/WallpaperTheme2"
+            android:exported="false"/>
+
         <activity-alias
             android:name="com.android.customization.picker.CustomizationPickerActivity"
             android:targetActivity="com.android.wallpaper.picker.TrampolinePickerActivity"

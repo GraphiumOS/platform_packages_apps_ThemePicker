@@ -26,7 +26,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.android.customization.model.ResourceConstants
+import com.android.customization.model.color.ColorOption
 import com.android.customization.picker.color.ui.view.ColorOptionIconView
+import com.android.customization.picker.combo.ColorComboStore
+import com.android.customization.picker.combo.ComboSwatchView
+import com.android.customization.picker.combo.toColorOption
+import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.color.ui.viewmodel.ColorOptionIconViewModel
 import com.android.customization.picker.mode.ui.binder.DarkModeBinder
 import com.android.themepicker.R
@@ -39,6 +45,7 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewMo
 import com.android.wallpaper.picker.option.ui.adapter.OptionItemAdapter2
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.DisposableHandle
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 object ColorsFloatingSheetBinder {
@@ -95,6 +102,17 @@ object ColorsFloatingSheetBinder {
         )
 
         val subhead = view.requireViewById<TextView>(R.id.color_type_tab_subhead)
+
+        bindSavedCombos(view, colorsViewModel, lifecycleOwner)
+
+        view.findViewById<TextView>(R.id.color_combo_button)?.setOnClickListener {
+            it.context.startActivity(
+                android.content.Intent(
+                    it.context,
+                    com.android.customization.picker.combo.CustomColorComboActivity::class.java,
+                )
+            )
+        }
 
         val colorsAdapter =
             createOptionItemAdapter(
@@ -155,6 +173,78 @@ object ColorsFloatingSheetBinder {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Shows the combos saved on the three color screen. They behave like the colors that come from
+     * the wallpaper: a tap previews one and shows it as selected (and the other colors as not),
+     * and Apply sets it.
+     */
+    private fun bindSavedCombos(
+        view: View,
+        colorsViewModel: ColorPickerViewModel,
+        lifecycleOwner: LifecycleOwner,
+    ) {
+        val row = view.findViewById<android.widget.LinearLayout>(R.id.saved_combos_row) ?: return
+        val scroll = view.requireViewById<View>(R.id.saved_combos_scroll)
+        val title = view.requireViewById<View>(R.id.saved_combos_title)
+        val context = view.context
+        val store = ColorComboStore(context.applicationContext)
+        val size = (44 * context.resources.displayMetrics.density).toInt()
+        val gap = (10 * context.resources.displayMetrics.density).toInt()
+        val options = mutableListOf<Pair<ComboSwatchView, ColorOption>>()
+
+        /** Marks the combo that is previewed, or else the one that is applied. */
+        fun updateSelection(previewing: ColorOption?) {
+            val applied = store.appliedHexes()
+            options.forEach { (swatch, option) ->
+                val comboHexes = option.packagesByCategory.let {
+                    listOf(
+                        it[ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE],
+                        it[ResourceConstants.OVERLAY_SEED_SECONDARY],
+                        it[ResourceConstants.OVERLAY_SEED_TERTIARY],
+                    )
+                }
+                swatch.isCurrent =
+                    if (previewing != null) previewing.isEquivalent(option)
+                    else applied != null && applied == comboHexes
+            }
+        }
+
+        fun render() {
+            row.removeAllViews()
+            options.clear()
+            val combos = store.saved()
+            combos.forEach { combo ->
+                val option = combo.toColorOption()
+                val swatch = ComboSwatchView(context, combo)
+                swatch.setOnClickListener {
+                    if (!swatch.isCurrent) colorsViewModel.previewColorOption(option)
+                }
+                options += swatch to option
+                row.addView(
+                    swatch,
+                    android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = gap },
+                )
+            }
+            val visibility = if (combos.isEmpty()) View.GONE else View.VISIBLE
+            scroll.visibility = visibility
+            title.visibility = visibility
+        }
+
+        // Saving happens on the other screen, so look again whenever this one is shown
+        lifecycleOwner.lifecycleScope.launch {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                render()
+                // The same two things that the other colors follow
+                combine(colorsViewModel.overridingColorOption, colorsViewModel.selectedColorOption) {
+                        overriding,
+                        _ ->
+                        overriding
+                    }
+                    .collect { updateSelection(it) }
             }
         }
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 GraphiumOS. Licensed under the Apache License, Version 2.0 -->
+<resources>
+    <string name="color_combo_button">Custom 3-color combo</string>
+    <string name="color_combo_title">Color combo</string>
+    <string name="color_combo_first">Primary</string>
+    <string name="color_combo_second">Secondary</string>
+    <string name="color_combo_third">Tertiary</string>
+    <string name="color_combo_generate">Generate</string>
+    <string name="color_combo_save">Save</string>
+    <string name="color_combo_apply">Apply</string>
+    <string name="color_combo_saved">Saved combos</string>
+    <string name="color_combo_saved_toast">Combo saved</string>
+    <string name="color_combo_applied_toast">Colors applied</string>
+    <string name="color_combo_delete">Delete combo</string>
+    <string name="color_combo_preview_status_bar">Status bar</string>
+    <string name="color_combo_preview_lock">Lock screen</string>
+    <string name="color_combo_preview_home">Home screen</string>
+    <string name="color_combo_preview_settings">Settings</string>
+</resources>

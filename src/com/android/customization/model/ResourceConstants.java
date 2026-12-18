@@ -60,6 +60,10 @@ public interface ResourceConstants {
     String OVERLAY_CATEGORY_COLOR = "android.theme.customization.accent_color";
     String OVERLAY_CATEGORY_SYSTEM_PALETTE = "android.theme.customization.system_palette";
     String OVERLAY_CATEGORY_THEME_STYLE = "android.theme.customization.theme_style";
+
+    /** The colors of the secondary and the tertiary accent of a combo of three colors. */
+    String OVERLAY_SEED_SECONDARY = "android.theme.customization.seed_secondary";
+    String OVERLAY_SEED_TERTIARY = "android.theme.customization.seed_tertiary";
     String OVERLAY_CATEGORY_FONT = "android.theme.customization.font";
     String OVERLAY_CATEGORY_SHAPE = "android.theme.customization.adaptive_icon_shape";
     String OVERLAY_CATEGORY_ICON_ANDROID = "android.theme.customization.icon_pack.android";

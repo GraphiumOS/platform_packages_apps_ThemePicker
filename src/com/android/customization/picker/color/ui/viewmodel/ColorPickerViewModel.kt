@@ -374,6 +374,15 @@ constructor(
     private val _overridingColorOptionIndex = MutableStateFlow<Int>(0)
     val overridingColorOptionIndex = _overridingColorOptionIndex.asStateFlow()
 
+    /**
+     * Previews a color option that is not in the list, a saved combo of three colors: it shows as
+     * selected and is applied with Apply, like a color from the wallpaper.
+     */
+    fun previewColorOption(colorOption: ColorOption) {
+        _overridingColorOption.value = colorOption
+        _overridingColorOptionIndex.value = -1
+    }
+
     private val selectedColorTypeTabId = MutableStateFlow<ColorType?>(null)
 
     /** View-models for each color tab. */
