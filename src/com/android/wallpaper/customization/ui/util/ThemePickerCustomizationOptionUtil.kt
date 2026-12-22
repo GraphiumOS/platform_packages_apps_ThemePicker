@@ -52,6 +52,12 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
             ?: when (destination) {
                 DESTINATION_QUICK_AFFORDANCES -> SHORTCUTS
                 DESTINATION_CLOCK -> ThemePickerLockCustomizationOption.CLOCK
+                DESTINATION_COLORS -> ThemePickerHomeCustomizationOption.COLORS
+                DESTINATION_GRID -> ThemePickerHomeCustomizationOption.GRID
+                DESTINATION_LOCK_NOTIFICATIONS ->
+                    ThemePickerLockCustomizationOption.LOCK_SCREEN_NOTIFICATIONS
+                DESTINATION_MORE_LOCK ->
+                    ThemePickerLockCustomizationOption.MORE_LOCK_SCREEN_SETTINGS
                 DESTINATION_ICONS -> APP_ICONS
                 else -> null
             }
@@ -68,6 +74,10 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
     companion object {
         const val DESTINATION_QUICK_AFFORDANCES = "quick_affordances"
         const val DESTINATION_CLOCK = "clock"
+        const val DESTINATION_COLORS = "colors"
+        const val DESTINATION_GRID = "grid"
+        const val DESTINATION_LOCK_NOTIFICATIONS = "lock_notifications"
+        const val DESTINATION_MORE_LOCK = "more_lock"
         const val DESTINATION_ICONS = "icons"
     }
 }
