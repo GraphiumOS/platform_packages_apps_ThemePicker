@@ -51,6 +51,7 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
         return defaultCustomizationOptionUtil.getCustomizationOptionFromDestination(destination)
             ?: when (destination) {
                 DESTINATION_QUICK_AFFORDANCES -> SHORTCUTS
+                DESTINATION_CLOCK -> ThemePickerLockCustomizationOption.CLOCK
                 DESTINATION_ICONS -> APP_ICONS
                 else -> null
             }
@@ -66,6 +67,7 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
 
     companion object {
         const val DESTINATION_QUICK_AFFORDANCES = "quick_affordances"
+        const val DESTINATION_CLOCK = "clock"
         const val DESTINATION_ICONS = "icons"
     }
 }
