@@ -146,15 +146,9 @@ object ColorsFloatingSheetBinder {
         fun showColors(
             all: List<com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2<ColorOptionIconViewModel>>
         ) {
-            // On the wallpaper tab only three combinations are offered (the selected one stays in)
-            val shown =
-                if (customTab || all.size <= 3) {
-                    all
-                } else {
-                    val selected = all.indexOfFirst { it.isSelected.value }
-                    val keep = if (selected in 3 until all.size) listOf(all[0], all[1], all[selected]) else all.take(3)
-                    keep
-                }
+            // The wallpaper's colours as the original editor offers them; on the custom colour tab
+            // the line of the custom colour and the saved ones is shown instead
+            val shown = if (customTab) emptyList() else all
             colorsAdapter.setItems(shown) {
                 var indexToFocus = shown.indexOfFirst { it.isSelected.value }
                 indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
@@ -175,8 +169,9 @@ object ColorsFloatingSheetBinder {
                         customTabNow = custom
                         view.requireViewById<View>(R.id.dark_mode_toggle).visibility =
                             if (custom) View.GONE else View.VISIBLE
-                        view.requireViewById<View>(R.id.color_combo_button).visibility =
-                            if (custom) View.VISIBLE else View.GONE
+                        view.requireViewById<View>(R.id.color_combo_button).visibility = View.GONE
+                        view.requireViewById<View>(R.id.colors_horizontal_list).visibility =
+                            if (custom) View.GONE else View.VISIBLE
                         subhead.visibility = View.GONE
                         renderCombos?.invoke()
                         showColors(lastColors)
@@ -254,6 +249,42 @@ object ColorsFloatingSheetBinder {
             row.removeAllViews()
             options.clear()
             val combos = store.saved()
+            // The first of the line is the custom colour: a round button with a palette icon, as high
+            // as the swatches and in the middle of them, that opens the three-colour screen
+            if (isCustomTab()) {
+                val custom = android.widget.ImageView(context).apply {
+                    setImageResource(R.drawable.ic_palette_filled_24px)
+                    scaleType = android.widget.ImageView.ScaleType.CENTER
+                    setColorFilter(context.getColor(R.color.materialColorOnSurface))
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setColor(
+                            android.graphics.Color.argb(
+                                50,
+                                android.graphics.Color.red(context.getColor(R.color.materialColorOnSurface)),
+                                android.graphics.Color.green(context.getColor(R.color.materialColorOnSurface)),
+                                android.graphics.Color.blue(context.getColor(R.color.materialColorOnSurface)),
+                            )
+                        )
+                    }
+                    contentDescription = context.getString(R.string.color_combo_button)
+                    setOnClickListener {
+                        it.context.startActivity(
+                            android.content.Intent(
+                                it.context,
+                                com.android.customization.picker.combo.CustomColorComboActivity::class.java,
+                            )
+                        )
+                    }
+                }
+                row.addView(
+                    custom,
+                    android.widget.LinearLayout.LayoutParams(size, size).apply {
+                        marginEnd = gap
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                    },
+                )
+            }
             combos.forEach { combo ->
                 val option = combo.toColorOption()
                 val swatch = ComboSwatchView(context, combo)
@@ -263,12 +294,14 @@ object ColorsFloatingSheetBinder {
                 options += swatch to option
                 row.addView(
                     swatch,
-                    android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = gap },
+                    android.widget.LinearLayout.LayoutParams(size, size).apply {
+                        marginEnd = gap
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                    },
                 )
             }
-            val visibility = if (combos.isEmpty() || !isCustomTab()) View.GONE else View.VISIBLE
-            scroll.visibility = visibility
-            title.visibility = visibility
+            scroll.visibility = if (isCustomTab()) View.VISIBLE else View.GONE
+            title.visibility = View.GONE
         }
 
         registerRender { render() }

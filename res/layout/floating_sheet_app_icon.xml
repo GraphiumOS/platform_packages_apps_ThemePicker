@@ -25,7 +25,7 @@
         android:id="@+id/floating_sheet_content_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="4dp"
+        android:paddingVertical="0dp"
         android:background="@drawable/floating_sheet_content_background"
         android:clipToPadding="false"
         android:clipChildren="false">
@@ -55,7 +55,7 @@
                 android:id="@+id/icon_style_options"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
+                android:layout_gravity="center"
                 android:clipToPadding="false"
                 android:clipChildren="false" />
         </FrameLayout>
@@ -91,7 +91,7 @@
                     android:id="@+id/shape_options"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
+                    android:layout_gravity="center"
                     android:clipToPadding="false"
                     android:clipChildren="false" />
             </FrameLayout>
