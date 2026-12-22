@@ -77,6 +77,7 @@ import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomization
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.picker.common.icon.ui.viewbinder.IconViewBinder
+import com.android.wallpaper.picker.customization.ui.LockPreviewState
 import com.android.wallpaper.picker.common.text.ui.viewbinder.TextViewBinder
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
@@ -448,6 +449,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 launch {
                     optionsViewModel.clockPickerViewModel.selectedClock.collect {
                         optionClockIcon.setImageDrawable(it.thumbnail)
+                        LockPreviewState.setClock(it.thumbnail)
                     }
                 }
 
@@ -485,6 +487,10 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 }
                             }
                             optionShortcutIcon2?.isVisible = summary.icon2 != null
+                            LockPreviewState.setShortcuts(
+                                summary.icon1?.getDrawable(view.context),
+                                summary.icon2?.getDrawable(view.context),
+                            )
                         }
                     }
                 }
