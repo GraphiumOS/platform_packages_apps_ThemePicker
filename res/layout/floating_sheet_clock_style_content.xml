@@ -18,7 +18,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingVertical="@dimen/floating_sheet_content_vertical_padding"
+    android:paddingVertical="0dp"
     android:clipToPadding="false"
     android:clipChildren="false">
 
@@ -28,8 +28,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="0dp"
+        android:paddingBottom="0dp">
 
         <TextView
             android:id="@+id/clock_customization_title"
@@ -95,7 +95,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="@dimen/clock_axis_control_slider_container_margin_vertical">
+        android:layout_marginTop="0dp">
 
         <TextView
             android:id="@+id/clock_face_width_label"
@@ -107,15 +107,15 @@
             android:textColor="@color/materialColorOnSurfaceVariant"
             android:lineSpacingExtra="1sp"
             android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:layout_marginTop="8dp" />
+            android:paddingHorizontal="0dp"
+            android:layout_marginTop="0dp" />
 
         <com.google.android.material.slider.Slider
             android:id="@+id/clock_axis_preset_slider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/accessibility_min_height"
-            android:layout_marginTop="@dimen/clock_axis_control_slider_row_margin_vertical"
+            android:layout_marginTop="0dp"
             android:valueFrom="0.0"
             android:valueTo="100.0"
             android:stepSize="10.0"
