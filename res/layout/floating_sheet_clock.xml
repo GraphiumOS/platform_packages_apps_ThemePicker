@@ -61,7 +61,7 @@
             layout="@layout/floating_toolbar_tab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/floating_tab_toolbar_padding_vertical"
+            android:layout_marginVertical="0dp"
             android:visibility="invisible" />
 
         <com.android.wallpaper.picker.customization.ui.view.FloatingToolbar
