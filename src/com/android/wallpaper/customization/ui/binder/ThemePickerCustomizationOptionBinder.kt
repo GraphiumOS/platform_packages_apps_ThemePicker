@@ -454,6 +454,28 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
 
                 // What the drawn lock screens on the wallpaper cards show: the clock as it is
                 // previewed now (picked, not yet applied), with its colour and size
+                // The home screen cards: the grid and the icon shape as they are previewed now
+                launch {
+                    optionsViewModel.gridPickerViewModel.previewingGridKey.collect { key ->
+                        // A key such as "5x5" or "4_by_6": the first number is the columns
+                        val numbers = Regex("\\d+").findAll(key).map { it.value.toInt() }.toList()
+                        if (numbers.size >= 2) LockPreviewState.setGrid(numbers[0], numbers[1])
+                    }
+                }
+                launch {
+                    optionsViewModel.appIconPickerViewModel.previewingShapeKey.collect { key ->
+                        val name = key.lowercase()
+                        LockPreviewState.setIconRoundness(
+                            when {
+                                name.contains("circle") -> 0.5f
+                                name.contains("squircle") -> 0.36f
+                                name.contains("square") -> 0.12f
+                                name.contains("cookie") || name.contains("flower") -> 0.4f
+                                else -> 0.3f
+                            }
+                        )
+                    }
+                }
                 launch {
                     optionsViewModel.clockPickerViewModel.previewingClock.collect {
                         LockPreviewState.setClock(it.thumbnail)
