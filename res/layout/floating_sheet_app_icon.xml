@@ -34,6 +34,7 @@
             android:id="@+id/app_icon_style_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:clipToPadding="false"
             android:clipChildren="false">
 
@@ -63,6 +64,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:orientation="vertical"
             android:clipToPadding="false"
             android:clipChildren="false">
@@ -102,9 +104,10 @@
             android:id="@+id/app_icon_label_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
             android:visibility="invisible"
-            android:paddingHorizontal="@dimen/floating_sheet_content_horizontal_padding"
+            android:paddingHorizontal="0dp"
             android:orientation="horizontal">
 
             <TextView
