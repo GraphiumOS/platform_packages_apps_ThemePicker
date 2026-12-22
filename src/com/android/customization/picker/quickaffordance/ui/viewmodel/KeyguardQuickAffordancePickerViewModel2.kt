@@ -202,7 +202,10 @@ constructor(
     var quickAffordances: Flow<List<OptionItemViewModel2<Icon>>> = initiateQuickAffordances()
 
     private fun initiateQuickAffordances() =
-        quickAffordanceInteractor.affordances.map { affordances ->
+        combine(quickAffordanceInteractor.affordances, selectedSlotId, previewingQuickAffordances) {
+            affordances,
+            slotNow,
+            previewingNow ->
             val isNoneSelected =
                 combine(selectedSlotId, previewingQuickAffordances) {
                         selectedSlotId,
@@ -235,6 +238,9 @@ constructor(
                 affordances.mapIndexed { index, affordance ->
                     val affordanceIcon =
                         getAffordanceIcon(affordance.iconResourceId, affordance.iconPackageName)
+                    // What one slot has is greyed out and cannot be picked for the other slot
+                    val usedElsewhere =
+                        previewingNow.any { (slot, id) -> slot != slotNow && id == affordance.id }
                     val isSelectedFlow: StateFlow<Boolean> =
                         combine(selectedSlotId, previewingQuickAffordances) {
                                 selectedSlotId,
@@ -286,7 +292,9 @@ constructor(
                         text = Text.Loaded(affordance.name),
                         isSelected = isSelectedFlow,
                         onClicked =
-                            if (!affordance.isEnabled) {
+                            if (usedElsewhere) {
+                                flowOf(null)
+                            } else if (!affordance.isEnabled) {
                                 flowOf {
                                     showEnablementDialog(
                                         icon = affordanceIcon,
@@ -331,7 +339,7 @@ constructor(
                                 null
                             },
                         onDelete = onDeleteFlow,
-                        isEnabled = affordance.isEnabled,
+                        isEnabled = affordance.isEnabled && !usedElsewhere,
                     )
                 }
         }
