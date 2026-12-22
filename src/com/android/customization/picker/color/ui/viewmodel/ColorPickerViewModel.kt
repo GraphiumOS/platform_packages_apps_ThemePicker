@@ -429,6 +429,9 @@ constructor(
             }
         }
 
+    /** Which of the two colour tabs is open: the wallpaper's colours, or the custom colour. */
+    val isCustomColorTab: Flow<Boolean> = selectedColorTypeTabId.map { it == ColorType.PRESET_COLOR }
+
     /** View-models for each color tab subheader */
     val colorTypeTabSubheader: Flow<String> =
         selectedColorTypeTabId.mapNotNull { selectedColorTypeIdOrNull ->

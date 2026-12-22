@@ -102,8 +102,10 @@ object ColorsFloatingSheetBinder {
         )
 
         val subhead = view.requireViewById<TextView>(R.id.color_type_tab_subhead)
+        var customTabNow = false
+        var renderCombos: (() -> Unit)? = null
 
-        bindSavedCombos(view, colorsViewModel, lifecycleOwner)
+        bindSavedCombos(view, colorsViewModel, lifecycleOwner, { customTabNow }) { renderCombos = it }
 
         view.findViewById<TextView>(R.id.color_combo_button)?.setOnClickListener {
             it.context.startActivity(
@@ -139,21 +141,54 @@ object ColorsFloatingSheetBinder {
             lifecycleOwner = lifecycleOwner,
         )
 
+        var customTab = false
+        var lastColors: List<com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2<ColorOptionIconViewModel>> = emptyList()
+        fun showColors(
+            all: List<com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2<ColorOptionIconViewModel>>
+        ) {
+            // On the wallpaper tab only three combinations are offered (the selected one stays in)
+            val shown =
+                if (customTab || all.size <= 3) {
+                    all
+                } else {
+                    val selected = all.indexOfFirst { it.isSelected.value }
+                    val keep = if (selected in 3 until all.size) listOf(all[0], all[1], all[selected]) else all.take(3)
+                    keep
+                }
+            colorsAdapter.setItems(shown) {
+                var indexToFocus = shown.indexOfFirst { it.isSelected.value }
+                indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
+                (colorsList.layoutManager as LinearLayoutManager)
+                    .scrollToPositionWithOffset(indexToFocus, 0)
+            }
+        }
+
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { colorsViewModel.colorTypeTabs.collect { tabAdapter.submitList(it) } }
+
+                // Wallpaper colours: three combinations and the dark theme button. Custom colour:
+                // the colours to choose from, the three-colour screen and the saved combinations.
+                launch {
+                    colorsViewModel.isCustomColorTab.collect { custom ->
+                        customTab = custom
+                        customTabNow = custom
+                        view.requireViewById<View>(R.id.dark_mode_toggle).visibility =
+                            if (custom) View.GONE else View.VISIBLE
+                        view.requireViewById<View>(R.id.color_combo_button).visibility =
+                            if (custom) View.VISIBLE else View.GONE
+                        subhead.visibility = View.GONE
+                        renderCombos?.invoke()
+                        showColors(lastColors)
+                    }
+                }
 
                 launch { colorsViewModel.colorTypeTabSubheader.collect { subhead.text = it } }
 
                 launch {
                     colorsViewModel.colorOptions.collect { colorOptions ->
-                        colorsAdapter.setItems(colorOptions) {
-                            var indexToFocus = colorOptions.indexOfFirst { it.isSelected.value }
-
-                            indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
-                            (colorsList.layoutManager as LinearLayoutManager)
-                                .scrollToPositionWithOffset(indexToFocus, 0)
-                        }
+                        lastColors = colorOptions
+                        showColors(colorOptions)
                     }
                 }
 
@@ -186,6 +221,8 @@ object ColorsFloatingSheetBinder {
         view: View,
         colorsViewModel: ColorPickerViewModel,
         lifecycleOwner: LifecycleOwner,
+        isCustomTab: () -> Boolean,
+        registerRender: (() -> Unit) -> Unit,
     ) {
         val row = view.findViewById<android.widget.LinearLayout>(R.id.saved_combos_row) ?: return
         val scroll = view.requireViewById<View>(R.id.saved_combos_scroll)
@@ -229,11 +266,12 @@ object ColorsFloatingSheetBinder {
                     android.widget.LinearLayout.LayoutParams(size, size).apply { marginEnd = gap },
                 )
             }
-            val visibility = if (combos.isEmpty()) View.GONE else View.VISIBLE
+            val visibility = if (combos.isEmpty() || !isCustomTab()) View.GONE else View.VISIBLE
             scroll.visibility = visibility
             title.visibility = visibility
         }
 
+        registerRender { render() }
         // Saving happens on the other screen, so look again whenever this one is shown
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
