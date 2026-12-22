@@ -252,30 +252,15 @@ object ColorsFloatingSheetBinder {
             // The first of the line is the custom colour: a round button with a palette icon, as high
             // as the swatches and in the middle of them, that opens the three-colour screen
             if (isCustomTab()) {
-                val custom = android.widget.ImageView(context).apply {
-                    setImageResource(R.drawable.ic_palette_filled_24px)
-                    scaleType = android.widget.ImageView.ScaleType.CENTER
-                    setColorFilter(context.getColor(R.color.materialColorOnSurface))
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(
-                            android.graphics.Color.argb(
-                                50,
-                                android.graphics.Color.red(context.getColor(R.color.materialColorOnSurface)),
-                                android.graphics.Color.green(context.getColor(R.color.materialColorOnSurface)),
-                                android.graphics.Color.blue(context.getColor(R.color.materialColorOnSurface)),
-                            )
+                val custom = android.view.LayoutInflater.from(context)
+                    .inflate(R.layout.color_combo_custom_button, row, false)
+                custom.setOnClickListener {
+                    it.context.startActivity(
+                        android.content.Intent(
+                            it.context,
+                            com.android.customization.picker.combo.CustomColorComboActivity::class.java,
                         )
-                    }
-                    contentDescription = context.getString(R.string.color_combo_button)
-                    setOnClickListener {
-                        it.context.startActivity(
-                            android.content.Intent(
-                                it.context,
-                                com.android.customization.picker.combo.CustomColorComboActivity::class.java,
-                            )
-                        )
-                    }
+                    )
                 }
                 row.addView(
                     custom,
