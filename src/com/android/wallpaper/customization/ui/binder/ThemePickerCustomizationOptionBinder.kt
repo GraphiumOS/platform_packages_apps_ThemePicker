@@ -449,8 +449,22 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 launch {
                     optionsViewModel.clockPickerViewModel.selectedClock.collect {
                         optionClockIcon.setImageDrawable(it.thumbnail)
+                    }
+                }
+
+                // What the drawn lock screens on the wallpaper cards show: the clock as it is
+                // previewed now (picked, not yet applied), with its colour and size
+                launch {
+                    optionsViewModel.clockPickerViewModel.previewingClock.collect {
                         LockPreviewState.setClock(it.thumbnail)
                     }
+                }
+                launch {
+                    combine(
+                            optionsViewModel.clockPickerViewModel.previewingSeedColor,
+                            optionsViewModel.clockPickerViewModel.previewingClockSize,
+                        ) { color, size -> color to (size == com.android.customization.picker.clock.shared.ClockSize.DYNAMIC) }
+                        .collect { (color, large) -> LockPreviewState.setClockLook(color, large) }
                 }
 
                 launch {
