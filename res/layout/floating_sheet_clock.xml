@@ -17,7 +17,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="0dp"
+    android:paddingHorizontal="@dimen/floating_sheet_horizontal_padding"
     android:orientation="vertical">
 
     <FrameLayout
@@ -31,13 +31,11 @@
         <include
             layout="@layout/floating_sheet_clock_style_content"
             android:id="@+id/clock_floating_sheet_style_content"
-            android:layout_gravity="center_vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <ViewStub
             android:id="@+id/clock_color_content_stub"
-            android:layout_gravity="center_vertical"
             android:inflatedId="@+id/clock_floating_sheet_color_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
@@ -45,7 +43,6 @@
         <include
             layout="@layout/floating_sheet_clock_size_content"
             android:id="@+id/clock_floating_sheet_size_content"
-            android:layout_gravity="center_vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </FrameLayout>
@@ -53,7 +50,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="0dp">
+        android:layout_marginVertical="@dimen/floating_sheet_tab_toolbar_vertical_margin">
 
         <!-- Invisible placeholder to make sure the view does not shrink in height when the floating
          toolbar visibility is gone -->
@@ -61,7 +58,7 @@
             layout="@layout/floating_toolbar_tab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="0dp"
+            android:layout_marginVertical="@dimen/floating_tab_toolbar_padding_vertical"
             android:visibility="invisible" />
 
         <com.android.wallpaper.picker.customization.ui.view.FloatingToolbar

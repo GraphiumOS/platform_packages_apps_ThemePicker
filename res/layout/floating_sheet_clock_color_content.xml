@@ -19,7 +19,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingVertical="0dp"
+    android:paddingVertical="@dimen/floating_sheet_content_vertical_padding"
     android:orientation="vertical"
     android:clipToPadding="false"
     android:clipChildren="false">
@@ -30,7 +30,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/clock_color_title"
-        android:visibility="gone"
         android:paddingHorizontal="@dimen/floating_sheet_content_horizontal_padding" />
 
     <TextView
@@ -40,8 +39,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/floating_sheet_content_horizontal_padding"
         android:text="@string/clock_color_description"
-        android:visibility="gone"
-        android:layout_marginBottom="0dp" />
+        android:layout_marginBottom="16dp" />
 
     <FrameLayout
         android:layout_width="match_parent"

@@ -77,7 +77,6 @@ import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomization
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.picker.common.icon.ui.viewbinder.IconViewBinder
-import com.android.wallpaper.picker.customization.ui.LockPreviewState
 import com.android.wallpaper.picker.common.text.ui.viewbinder.TextViewBinder
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
@@ -452,43 +451,6 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                     }
                 }
 
-                // What the drawn lock screens on the wallpaper cards show: the clock as it is
-                // previewed now (picked, not yet applied), with its colour and size
-                // The home screen cards: the grid and the icon shape as they are previewed now
-                launch {
-                    optionsViewModel.gridPickerViewModel.previewingGridKey.collect { key ->
-                        // A key such as "5x5" or "4_by_6": the first number is the columns
-                        val numbers = Regex("\\d+").findAll(key).map { it.value.toInt() }.toList()
-                        if (numbers.size >= 2) LockPreviewState.setGrid(numbers[0], numbers[1])
-                    }
-                }
-                launch {
-                    optionsViewModel.appIconPickerViewModel.previewingShapeKey.collect { key ->
-                        val name = key.lowercase()
-                        LockPreviewState.setIconRoundness(
-                            when {
-                                name.contains("circle") -> 0.5f
-                                name.contains("squircle") -> 0.36f
-                                name.contains("square") -> 0.12f
-                                name.contains("cookie") || name.contains("flower") -> 0.4f
-                                else -> 0.3f
-                            }
-                        )
-                    }
-                }
-                launch {
-                    optionsViewModel.clockPickerViewModel.previewingClock.collect {
-                        LockPreviewState.setClock(it.thumbnail)
-                    }
-                }
-                launch {
-                    combine(
-                            optionsViewModel.clockPickerViewModel.previewingSeedColor,
-                            optionsViewModel.clockPickerViewModel.previewingClockSize,
-                        ) { color, size -> color to (size == com.android.customization.picker.clock.shared.ClockSize.DYNAMIC) }
-                        .collect { (color, large) -> LockPreviewState.setClockLook(color, large) }
-                }
-
                 launch {
                     optionsViewModel.clockPickerViewModel.clockEditorNavigationRequest.collect {
                         clockEditorlauncher?.launch(it)
@@ -523,10 +485,6 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 }
                             }
                             optionShortcutIcon2?.isVisible = summary.icon2 != null
-                            LockPreviewState.setShortcuts(
-                                summary.icon1?.getDrawable(view.context),
-                                summary.icon2?.getDrawable(view.context),
-                            )
                         }
                     }
                 }

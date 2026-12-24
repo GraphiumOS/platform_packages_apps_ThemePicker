@@ -482,8 +482,7 @@ object ClockFloatingSheetBinder {
 
                 launch {
                     viewModel.shouldShowPresetSlider.collect {
-                        // Graphium: the face width slider is never shown
-                        axisPresetSliderContainer.isVisible = false
+                        axisPresetSliderContainer.isVisible = it
                     }
                 }
 

@@ -152,11 +152,10 @@ constructor(
                                 APP_ICONS -> ThemePickerR.string.app_icons_title
                                 else -> R.string.app_name
                             }
-                        // The tabs say where you are: no title over them
-                        toolbar.title = ""
+                        toolbar.title = toolbar.resources.getString(stringResId)
                         for (i in 0 until toolbar.childCount) {
                             val child = toolbar.getChildAt(i)
-                            if (child is TextView && child.text == toolbar.title && child.text.isNotEmpty()) {
+                            if (child is TextView && child.text == toolbar.title) {
                                 child.isAccessibilityHeading = true
                                 child.ellipsize = TextUtils.TruncateAt.MARQUEE
                                 child.marqueeRepeatLimit = -1

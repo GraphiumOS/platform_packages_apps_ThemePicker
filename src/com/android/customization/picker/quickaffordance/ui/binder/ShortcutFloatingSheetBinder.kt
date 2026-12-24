@@ -28,9 +28,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.android.customization.picker.common.ui.view.SingleRowListItemSpacing
+import com.android.customization.picker.common.ui.view.DoubleRowListItemSpacing
 import com.android.themepicker.R
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.SHORTCUTS
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
@@ -232,10 +233,9 @@ object ShortcutFloatingSheetBinder {
     ) {
         apply {
             this.adapter = adapter
-            // One row of shortcuts that slides sideways, like the clocks
-            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+            layoutManager = GridLayoutManager(context, 2, GridLayoutManager.HORIZONTAL, false)
             addItemDecoration(
-                SingleRowListItemSpacing(
+                DoubleRowListItemSpacing(
                     edgeItemSpacePx =
                         context.resources.getDimensionPixelSize(
                             R.dimen.floating_sheet_content_horizontal_padding
@@ -243,6 +243,10 @@ object ShortcutFloatingSheetBinder {
                     itemHorizontalSpacePx =
                         context.resources.getDimensionPixelSize(
                             R.dimen.floating_sheet_shortcut_list_item_horizontal_space
+                        ),
+                    itemVerticalSpacePx =
+                        context.resources.getDimensionPixelSize(
+                            R.dimen.floating_sheet_list_item_vertical_space
                         ),
                 )
             )

@@ -150,8 +150,6 @@ constructor(
                                     false,
                                 )
                                 .apply {
-                                    // Graphium: only the clock and the shortcuts are kept
-                                    visibility = android.view.View.GONE
                                     accessibilityDelegate = buttonAccessibilityDelegate
                                     contentDescription =
                                         findViewById<TextView>(R.id.option_entry_title)?.text
@@ -166,8 +164,6 @@ constructor(
                                     false,
                                 )
                                 .apply {
-                                    // Graphium: only the clock and the shortcuts are kept
-                                    visibility = android.view.View.GONE
                                     accessibilityDelegate = buttonAccessibilityDelegate
                                     contentDescription =
                                         findViewById<TextView>(R.id.option_entry_title)?.text

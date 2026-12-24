@@ -408,11 +408,13 @@ object AppIconFloatingSheetBinder {
             this.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
             addItemDecoration(
                 SingleRowListItemSpacing(
-                    // No space at the ends of the list, a little between the options
-                    edgeItemSpacePx = 0,
+                    edgeItemSpacePx =
+                        context.resources.getDimensionPixelSize(
+                            R.dimen.floating_sheet_content_horizontal_padding
+                        ),
                     itemHorizontalSpacePx =
                         context.resources.getDimensionPixelSize(
-                            R.dimen.floating_sheet_shortcut_list_item_horizontal_space
+                            R.dimen.floating_sheet_list_item_horizontal_space
                         ),
                 )
             )

@@ -389,14 +389,11 @@ constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val applyButtonState: StateFlow<ApplyButton.ApplyButtonState> =
-        combine(
-                isApplyInProgress,
-                onApplyButtonClicked,
-                com.android.wallpaper.picker.customization.ui.LockPreviewState.wallpaperChanged,
-            ) { isApplyInProgress, onApplyButtonClicked, wallpaperChanged ->
+        combine(isApplyInProgress, onApplyButtonClicked) { isApplyInProgress, onApplyButtonClicked
+                ->
                 if (isApplyInProgress) {
                     APPLY_BUTTON_IN_PROGRESS
-                } else if (onApplyButtonClicked == null && !wallpaperChanged) {
+                } else if (onApplyButtonClicked == null) {
                     APPLY_BUTTON_DISABLED
                 } else {
                     APPLY_BUTTON_ENABLED
